@@ -5,6 +5,7 @@
 - **Usage des IAGs** : Utilisation limitée à la mise en page et à la correction orthographique.
 
 *GNS3 n’ayant pas accès à Internet, je considérerai qu’une trace Wireshark vers le routeur est un accès Internet réussi.*
+*Ceci est une première correction, je n'avais pas déposer le travail ici il ce trouve sur https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/troubleshooting_DNS1.md car je n'avais pas compris devoir rendre dans le Wiki*
 
 ---
 
