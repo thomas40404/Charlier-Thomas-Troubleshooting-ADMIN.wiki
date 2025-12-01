@@ -2,6 +2,7 @@
 
 - **Auteur(s)** : Charlier Thomas  
 - **Date** : 25/11/2025  
+- **Usage des IAGs** : Utilisation limitée à la mise en page et à la correction orthographique.
 
 *GNS3 n’ayant pas accès à Internet, je considérerai qu’une trace Wireshark vers le routeur est un accès Internet réussi.*
 
@@ -20,62 +21,69 @@ Le client me dit avoir des problèmes de connexion lorsqu’il est connecté dan
 Depuis le PC Direction, un ping vers 1.1.1.1 réussit car une trace vers le routeur est reçue (rappel : la VM n’a pas d’accès à Internet, un ping ne peut donc pas réellement réussir).
 
 Depuis le PC Direction, je ping **google.com** : ma trace vers le résolveur est bien reçue, mais le résolveur répond « Refused ».  
-![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/capture_refused.png?raw=true)
+![capture](/2_TroubleShooting_DNS/capture_refused.png)
 
 Je regarde l’IP du PC Direction et je vois : **192.168.0.10**.
 
-### Liste des outils utilisés
+### Liste des outils utilisés et leur rôle
 
-Les outils utilisés pour cette analyse sont :  
-Wireshark,  
-netstat,  
-ping,  
-ip a,  
-named -g.
+1. **Wireshark**  
+   - **Rôle** : Analyser le trafic réseau entre le client et le serveur DNS.  
+   - **Valeur attendue** : Requêtes DNS acceptées et réponses reçues.  
+
+2. **ping**  
+   - **Rôle** : Tester la connectivité IP.  
+   - **Valeur attendue** : Réponse du serveur cible.  
+
+3. **ip a**  
+   - **Rôle** : Vérifier l’adresse IP assignée au PC.  
+   - **Valeur attendue** : IP dans le réseau correct (192.168.0.0/24).  
+
+4. **netstat**  
+   - **Rôle** : Vérifier les ports et connexions actives sur le serveur DNS.  
+   - **Valeur attendue** : Port DNS à l’écoute et acceptant les requêtes du réseau interne.  
+
+5. **named -g**  
+   - **Rôle** : Lancer le serveur DNS en foreground pour observer les logs.  
+   - **Valeur attendue** : Requêtes DNS acceptées pour les IP autorisées.  
 
 ---
 
 ## 3. Identification et description du problème
 
-Le problème observé est que le résolveur refuse les demandes des clients. Il semblerait que le résolveur n’accepte pas les requêtes provenant de la plage d’adresses IP de la machine.
+Le résolveur DNS refuse les requêtes provenant du réseau réel (**192.168.0.0/24**) car la configuration indique :
+
+```
+allow-recursion {
+    192.168.1.0/24;  --> tous les 192.168.1.*
+    127.0.0.1/32;    --> pour lui-même
+};
+```
+
+**Hypothèse** : Les clients ont une IP dans 192.168.0.0/24 mais ne sont pas inclus dans la plage autorisée par le serveur DNS.
 
 ---
 
 ## 4. Proposition de solution
 
-Modifier la plage d’adresses pour que le résolveur accepte les requêtes des clients DNS. Il faut donc aller dans */etc/bind/named.conf* pour vérifier cela.  
-![config avant résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/config1.png?raw=true)
-
-Nous pouvons voir :
+Modification de la configuration du serveur DNS dans `/etc/bind/named.conf` :
 
 ```
 allow-recursion {
-    192.168.1.0/24;  --> tous les 192.168.1.
+    192.168.0.0/24;  --> tous les 192.168.0.*
     127.0.0.1/32;    --> pour lui-même
 };
 ```
 
-Mais notre client DNS a pour IP **192.168.0.10**, il n’est donc effectivement pas dans le bon réseau.  
-Nous pouvons soit aller dans le serveur DHCP pour vérifier les IP qu’il attribue et modifier le serveur DNS pour que cela corresponde exactement, soit mettre quelque chose de plus large comme **192.168.0.0/18**, mais cela englobera beaucoup trop de machines inexistantes.
+**Validation** :  
+- Ping vers le routeur réussi (trace reçue)  
+- Ping vers `www.woodytoys.lab` fonctionne  
+- Le serveur accepte désormais les requêtes DNS des clients  
 
-Je choisis la solution la plus propre et modifie donc le résolveur comme suit :
+![config avant résolution](/2_TroubleShooting_DNS/config1.png)  
+![trace après résolution](/2_TroubleShooting_DNS/traceFIn.png)  
+![ping final](/2_TroubleShooting_DNS/ping%20.png)
 
-```
-allow-recursion {
-    192.168.0.0/24;  --> tous les 192.168.0.
-    127.0.0.1/32;    --> pour lui-même
-};
-```
-
-C’est plus propre, car cela n’accepte que les 254 adresses du réseau réel, et non des milliers de machines inexistantes qui pourraient potentiellement être utilisées par des personnes malveillantes.  
-L’IP **192.168.0.10** est donc maintenant prise en compte dans la plage d’adresses autorisée.
-
-### Validation
-
-Je réessaie après le changement et constate que le serveur envoie une requête vers le routeur, ce qui prouve qu’il a accepté la demande (le routeur répond mal car il n’a pas de connexion Internet et ne peut donc pas répondre).  
-![trace après résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/traceFIn.png?raw=true)
-
-Pour m’en assurer, je ping **www.woodytoys.lab**, et le ping fonctionne bel et bien, ce qui prouve le bon fonctionnement du résolveur et du SOA.  
-![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/ping%20.png?raw=true)
+Cette solution limite les IP autorisées au réseau réel, ce qui est plus sûr.
 
 ---
