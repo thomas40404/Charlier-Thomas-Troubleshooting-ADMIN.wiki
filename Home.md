@@ -44,7 +44,7 @@ Le problème observé est que le résolveur refuse les demandes des clients. Il 
 ## 4. Proposition de solution
 
 Modifier la plage d’adresses pour que le résolveur accepte les requêtes des clients DNS. Il faut donc aller dans */etc/bind/named.conf* pour vérifier cela.  
-![config avant résolution](/2_TroubleShooting_DNS/config1.png)
+![config avant résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/config1.png?raw=true)
 
 Nous pouvons voir :
 
