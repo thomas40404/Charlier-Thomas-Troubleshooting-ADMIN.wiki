@@ -73,9 +73,9 @@ L’IP **192.168.0.10** est donc maintenant prise en compte dans la plage d’ad
 ### Validation
 
 Je réessaie après le changement et constate que le serveur envoie une requête vers le routeur, ce qui prouve qu’il a accepté la demande (le routeur répond mal car il n’a pas de connexion Internet et ne peut donc pas répondre).  
-![trace après résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/ping%20.png?raw=true)
+![trace après résolution]()
 
 Pour m’en assurer, je ping **www.woodytoys.lab**, et le ping fonctionne bel et bien, ce qui prouve le bon fonctionnement du résolveur et du SOA.  
-![capture](/2_TroubleShooting_DNS/ping%20.png)
+![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/ping%20.png?raw=true)
 
 ---
