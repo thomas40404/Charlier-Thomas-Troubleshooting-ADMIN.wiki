@@ -20,7 +20,7 @@ Le client me dit avoir des problèmes de connexion lorsqu’il est connecté dan
 Depuis le PC Direction, un ping vers 1.1.1.1 réussit car une trace vers le routeur est reçue (rappel : la VM n’a pas d’accès à Internet, un ping ne peut donc pas réellement réussir).
 
 Depuis le PC Direction, je ping **google.com** : ma trace vers le résolveur est bien reçue, mais le résolveur répond « Refused ».  
-![capture](/2_TroubleShooting_DNS/capture_refused.png)
+![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/capture_refused.png?raw=true)
 
 Je regarde l’IP du PC Direction et je vois : **192.168.0.10**.
 
