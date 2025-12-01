@@ -21,7 +21,7 @@ Le client me dit avoir des problèmes de connexion lorsqu’il est connecté dan
 Depuis le PC Direction, un ping vers 1.1.1.1 réussit car une trace vers le routeur est reçue (rappel : la VM n’a pas d’accès à Internet, un ping ne peut donc pas réellement réussir).
 
 Depuis le PC Direction, je ping **google.com** : ma trace vers le résolveur est bien reçue, mais le résolveur répond « Refused ».  
-![capture](/2_TroubleShooting_DNS/capture_refused.png)
+![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/capture_refused.png?raw=true)
 
 Je regarde l’IP du PC Direction et je vois : **192.168.0.10**.
 
@@ -29,23 +29,23 @@ Je regarde l’IP du PC Direction et je vois : **192.168.0.10**.
 
 1. **Wireshark**  
    - **Rôle** : Analyser le trafic réseau entre le client et le serveur DNS.  
-   - **Valeur attendue** : Requêtes DNS acceptées et réponses reçues.  
+   - **Valeur attendue** : Requêtes DNS acceptées et réponses reçues.
 
 2. **ping**  
    - **Rôle** : Tester la connectivité IP.  
-   - **Valeur attendue** : Réponse du serveur cible.  
+   - **Valeur attendue** : Réponse du serveur cible.
 
 3. **ip a**  
    - **Rôle** : Vérifier l’adresse IP assignée au PC.  
-   - **Valeur attendue** : IP dans le réseau correct (192.168.0.0/24).  
+   - **Valeur attendue** : IP dans le réseau correct (192.168.0.0/24).
 
 4. **netstat**  
    - **Rôle** : Vérifier les ports et connexions actives sur le serveur DNS.  
-   - **Valeur attendue** : Port DNS à l’écoute et acceptant les requêtes du réseau interne.  
+   - **Valeur attendue** : Port DNS à l’écoute et acceptant les requêtes du réseau interne.
 
 5. **named -g**  
    - **Rôle** : Lancer le serveur DNS en foreground pour observer les logs.  
-   - **Valeur attendue** : Requêtes DNS acceptées pour les IP autorisées.  
+   - **Valeur attendue** : Requêtes DNS acceptées pour les IP autorisées.
 
 ---
 
@@ -80,9 +80,9 @@ allow-recursion {
 - Ping vers `www.woodytoys.lab` fonctionne  
 - Le serveur accepte désormais les requêtes DNS des clients  
 
-![config avant résolution](/2_TroubleShooting_DNS/config1.png)  
-![trace après résolution](/2_TroubleShooting_DNS/traceFIn.png)  
-![ping final](/2_TroubleShooting_DNS/ping%20.png)
+![config avant résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/config1.png?raw=true)  
+![trace après résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/traceFIn.png?raw=true)  
+![ping final](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/ping%20.png?raw=true)
 
 Cette solution limite les IP autorisées au réseau réel, ce qui est plus sûr.
 
