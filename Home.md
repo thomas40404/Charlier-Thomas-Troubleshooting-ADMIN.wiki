@@ -1,91 +1,180 @@
-# Exercices de troubleshooting DNS1
+# Exercices de troubleshooting WEB1
 
-- **Auteur(s)** : Charlier Thomas  
+- **Auteur** : Charlier Thomas  
 - **Date** : 25/11/2025  
 - **Usage des IAGs** : Utilisation limitée à la mise en page et à la correction orthographique.
 
-*GNS3 n’ayant pas accès à Internet, je considérerai qu’une trace Wireshark vers le routeur est un accès Internet réussi.*
-
-*Ceci est une première correction, je n'avais pas déposer le travail ici il ce trouve sur https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/troubleshooting_DNS1.md car je n'avais pas compris devoir rendre dans le Wiki*
+> *GNS3 n’ayant pas accès à Internet, je considère qu’une trace Wireshark vers le routeur équivaut à un accès Internet réussi.*
 
 ---
 
 ## 1. Bug Report
 
-Je travaille sur un réseau complet contenant un serveur DHCP utilisant *dhcpd*, un serveur DNS résolveur, un NS interne à l’entreprise, ainsi que deux clients DHCP : Direction et Atelier.
+Je travaille sur un réseau complet contenant :
+- un serveur **DHCP** utilisant *dhcpd* ;
+- un serveur **DNS résolveur** ;
+- un **NS interne** à l’entreprise ;
+- un **serveur web** nommé `www` ;
+- deux **clients DHCP** : *Direction* et *Atelier*.
 
-Le client me dit avoir des problèmes de connexion lorsqu’il est connecté dans l’entreprise.
+### Contexte du problème
+
+L’entreprise **Woodytoys** nous contacte car son serveur web semble capricieux depuis la dernière maintenance, effectuée par un stagiaire.
+
+Le serveur héberge deux sites :
+- `www.woodytoys.lab` (site principal)  
+- `blog.woodytoys.lab` (blog)
+
+**Problème constaté** :  
+L’URL `blog.woodytoys.lab` affiche le site principal au lieu du blog.
+
+Objectif : identifier l’origine du problème et proposer une solution.
 
 ---
 
 ## 2. Collecte des symptômes
 
-Depuis le PC Direction, un ping vers 1.1.1.1 réussit car une trace vers le routeur est reçue (rappel : la VM n’a pas d’accès à Internet, un ping ne peut donc pas réellement réussir).
+### 2.1 Vérification du DHCP
 
-Depuis le PC Direction, je ping **google.com** : ma trace vers le résolveur est bien reçue, mais le résolveur répond « Refused ».  
-![capture](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/capture_refused.png?raw=true)
+Commande exécutée sur le PC *Direction* :
 
-Je regarde l’IP du PC Direction et je vois : **192.168.0.10**.
+```bash
+ip a
+```
 
-### Liste des outils utilisés et leur rôle
+**Résultat** :  
+![Img1](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2012-47-02.png?raw=true)
 
-1. **Wireshark**  
-   - **Rôle** : Analyser le trafic réseau entre le client et le serveur DNS.  
-   - **Valeur attendue** : Requêtes DNS acceptées et réponses reçues.
-
-2. **ping**  
-   - **Rôle** : Tester la connectivité IP.  
-   - **Valeur attendue** : Réponse du serveur cible.
-
-3. **ip a**  
-   - **Rôle** : Vérifier l’adresse IP assignée au PC.  
-   - **Valeur attendue** : IP dans le réseau correct (192.168.0.0/24).
-
-4. **netstat**  
-   - **Rôle** : Vérifier les ports et connexions actives sur le serveur DNS.  
-   - **Valeur attendue** : Port DNS à l’écoute et acceptant les requêtes du réseau interne.
-
-5. **named -g**  
-   - **Rôle** : Lancer le serveur DNS en foreground pour observer les logs.  
-   - **Valeur attendue** : Requêtes DNS acceptées pour les IP autorisées.
+➡️ Le PC reçoit correctement une adresse IP : le serveur DHCP fonctionne.
 
 ---
 
-## 3. Identification et description du problème
+### 2.2 Vérification du DNS
 
-Le résolveur DNS refuse les requêtes provenant du réseau réel (**192.168.0.0/24**) car la configuration indique :
-
-```
-allow-recursion {
-    192.168.1.0/24;  --> tous les 192.168.1.*
-    127.0.0.1/32;    --> pour lui-même
-};
+```bash
+ping www.woodytoys.lab
 ```
 
-**Hypothèse** : Les clients ont une IP dans 192.168.0.0/24 mais ne sont pas inclus dans la plage autorisée par le serveur DNS.
+**Résultat** :  
+![Img2](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2012-48-54.png?raw=true)
+
+➡️ La résolution DNS fonctionne correctement.
 
 ---
 
-## 4. Proposition de solution
+### 2.3 Vérification du site principal
 
-Modification de la configuration du serveur DNS dans `/etc/bind/named.conf` :
-
-```
-allow-recursion {
-    192.168.0.0/24;  --> tous les 192.168.0.*
-    127.0.0.1/32;    --> pour lui-même
-};
+```bash
+links http://www.woodytoys.lab
 ```
 
-**Validation** :  
-- Ping vers le routeur réussi (trace reçue)  
-- Ping vers `www.woodytoys.lab` fonctionne  
-- Le serveur accepte désormais les requêtes DNS des clients  
+**Résultat** :  
+![Img3](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2014-54-03.png?raw=true)
 
-![config avant résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/config1.png?raw=true)  
-![trace après résolution](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/traceFIn.png?raw=true)  
-![ping final](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/ping%20.png?raw=true)
-
-Cette solution limite les IP autorisées au réseau réel, ce qui est plus sûr.
+➡️ Le site principal est accessible : le serveur web fonctionne.
 
 ---
+
+### 2.4 Vérification du blog
+
+```bash
+links http://blog.woodytoys.lab
+```
+
+**Résultat** :  
+![Img4](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2014-54-03.png?raw=true)
+
+➡️ Le site principal s’affiche à la place du blog (comportement incorrect).
+
+---
+
+### 2.5 Vérification des ports du serveur web
+
+Sur le serveur web :
+
+```bash
+netstat -nltpu
+```
+
+**Résultat** :  
+![Img5](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2014-53-17.png?raw=true)
+
+➡️ Les ports **80** et **8000** sont en écoute.  
+⚠️ Le port **8000** n’est pas censé être utilisé pour un accès client standard.
+
+---
+
+### 2.6 Test du blog via le port 8000
+
+```bash
+links http://blog.woodytoys.lab:8000
+```
+
+**Résultat** :  
+![Img6](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2014-53-40.png?raw=true)
+
+➡️ Le blog s’affiche correctement **uniquement** en précisant le port 8000.  
+❌ Ce n’est pas acceptable pour un utilisateur final.
+
+---
+
+## 3. Outils utilisés
+
+| Outil | Rôle | Résultat attendu |
+|------|------|------------------|
+| **Wireshark** | Analyse du trafic réseau | Communication correcte client ↔ serveur |
+| **ping** | Test de connectivité IP | Réponse du serveur |
+| **ip a** | Vérification de l’adresse IP | IP valide dans `192.168.0.0/24` |
+| **netstat** | Vérification des ports ouverts | Port 80 (et 443 si HTTPS) |
+| **links** | Test d’accès HTTP | Affichage du bon site selon le nom |
+| **Logs Apache** | Détection d’erreurs | VirtualHosts correctement associés |
+
+---
+
+## 4. Identification du problème
+
+**Constat** :  
+Le blog est accessible uniquement via le port **8000**.
+
+**Hypothèse** :  
+Le serveur web utilise une **virtualisation par port**, alors que le HTTP standard utilise le port **80**.  
+La configuration correcte doit utiliser une **virtualisation par nom** (*NameVirtualHost*).
+
+---
+
+## 5. Proposition de solution
+
+Modification du fichier de configuration Apache :
+
+```bash
+/etc/apache2/sites-available/blog-woodytoys-lab.conf
+```
+
+Action effectuée :
+- remplacement du port **8000** par le port **80** dans le VirtualHost.
+
+![Img7](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2014-53-40.png?raw=true)
+
+---
+
+## 6. Validation de la solution
+
+```bash
+links http://blog.woodytoys.lab
+```
+
+**Résultat** :  
+![Img8](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Capture%20d%E2%80%99%C3%A9cran%20du%202025-12-13%2015-09-26.png?raw=true)
+
+✅ Le blog s’affiche correctement **sans préciser de port**.
+
+---
+
+## 7. Conclusion
+
+Le problème provenait d’une mauvaise configuration des VirtualHosts Apache utilisant une virtualisation par port.
+
+La correction permet :
+- un accès standard sur le port 80 ;
+- une meilleure expérience utilisateur ;
+- une configuration conforme aux bonnes pratiques HTTP.
