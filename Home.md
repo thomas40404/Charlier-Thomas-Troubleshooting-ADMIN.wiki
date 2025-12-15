@@ -16,7 +16,7 @@ Vous trouverez ci-dessous mes travaux classés par service. Cliquez sur le lien 
 ---
 
 ### 3️⃣ Troisième travail : WEB - Situation 1
-🔗 [Accéder au rapport WEB](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/3_TroubleShooting_WEB/Exercices_troubleshooting_WEB1.md)
+🔗 [Accéder au rapport WEB](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/wiki/3%EF%B8%8F%E2%83%A3-Troisi%C3%A8me-travail-:-WEB-%E2%80%90-Situation-1)
 
 ---
 
