@@ -11,7 +11,7 @@ Vous trouverez ci-dessous mes travaux classés par service. Cliquez sur le lien 
 ---
 
 ### 2️⃣ Second travail : DNS - Situation 1
-🔗 [Accéder au rapport DNS](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/2_TroubleShooting_DNS/troubleshooting_DNS1.md)
+🔗 [Accéder au rapport DNS](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/wiki/2%EF%B8%8F%E2%83%A3-Second-travail-:-DNS-%E2%80%90-Situation-1)
 
 ---
 
