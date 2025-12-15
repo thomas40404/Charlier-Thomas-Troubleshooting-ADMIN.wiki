@@ -6,7 +6,7 @@ Vous trouverez ci-dessous mes travaux classés par service. Cliquez sur le lien 
 ---
 
 ### 1️⃣ Premier travail : DHCP - Situation 2
-🔗 [Accéder au rapport DHCP](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/main/1_TroubleShooting_DHCP/troubleshooting_dhcp2.md)
+🔗 [Accéder au rapport DHCP](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/wiki/1%EF%B8%8F%E2%83%A3-Premier-travail-:-DHCP-%E2%80%90-Situation-2)
 
 ---
 
