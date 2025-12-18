@@ -4,6 +4,8 @@
 - **Date** : 25/11/2025  
 - **Usage des IAGs** : Utilisation limitée à la mise en page et à la correction orthographique.
 
+- [lien du fichier rendu originalement](https://github.com/thomas40404/Charlier-Thomas-Troubleshooting-ADMIN/blob/7515895034abcde83dc051f69ca44a2a4a9153bb/2_TroubleShooting_DNS/troubleshooting_DNS1.md)
+
 *GNS3 n’ayant pas accès à Internet, je considérerai qu’une trace Wireshark vers le routeur est un accès Internet réussi.*
 ---
 
